@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans": "^5.1.0",
-    "@hugeicons/core-free-icons": "4.4.0",
+    "@phosphor-icons/core": "2.1.1",
     "three": "0.165.0"
   },
   "devDependencies": {

@@ -1373,7 +1373,7 @@ function rebase() { T.rebuildBase(); pushGeometry(); }
    The UI
    ═════════════════════════════════════════════════════════════════════════ */
 const ICON = { play: icon('play'), pause: icon('pause') };
-/* the sculpt tools wear Hugeicons too */
+/* the sculpt tools wear the same filled icons */
 const TOOL_ICONS = { nav: 'move', raise: 'raise', lower: 'lower', smooth: 'smooth', noise: 'noise', crease: 'crease', ridge: 'ridge', flatten: 'flatten', valley: 'valley', mask: 'mask', unmask: 'unmask' };
 const TOOL_TIPS = {
   nav: 'Orbit, pan and zoom the camera. Drag · right-drag · scroll.', raise: 'Builds the land up under the brush.', lower: 'Digs the land down.',

@@ -1,36 +1,37 @@
 /* ══════════════════════════════════════════════════════════════════════════
    Summit Studio — icons
    ─────────────────────────────────────────────────────────────────────────
-   Hugeicons (free set, @hugeicons/core-free-icons, pinned). An icon there is
-   a list of [tag, attributes]; icon() writes it out as an inline SVG that
-   takes the colour of the text round it. Only the ones named here end up in
-   the bundle.
+   Filled icons everywhere: Phosphor's Fill weight (@phosphor-icons/core,
+   MIT, pinned). Hugeicons' filled styles are Pro-only, so the free filled
+   set stands in. Each SVG is pulled in as text at build time (only the ones
+   named here are bundled) and drawn in the colour of the text round it.
    ═════════════════════════════════════════════════════════════════════════ */
-import {
-  MountainIcon, Layers01Icon, PaintBrush01Icon, Sun03Icon, SparklesIcon, Video01Icon, Download04Icon,
-  Undo02Icon, Redo02Icon, RefreshIcon, SidebarLeftIcon, KeyboardIcon, Camera01Icon, Image01Icon,
-  DashboardSpeed01Icon, BookmarkAdd01Icon, Timer02Icon, AudioWave01Icon, PlayIcon, PauseIcon,
-  Maximize01Icon, Cancel01Icon, InformationCircleIcon, Alert02Icon, ArrowDown01Icon, ColorsIcon,
-  Globe02Icon, Move01Icon, ArrowUp02Icon, ArrowDown02Icon, WaveIcon, Tornado02Icon, ShapesIcon,
-  Triangle01Icon, MountainSnowIcon, CenterFocusIcon, Square01Icon, SquareUnlock02Icon, EraserIcon,
-  FlipHorizontalIcon, Agreement01Icon, Idea01Icon, CursorMagicSelection04Icon, CubeIcon,
-} from '@hugeicons/core-free-icons';
+const RAW = import.meta.glob([
+  '/node_modules/@phosphor-icons/core/assets/fill/{mountains,stack,paint-brush,sun,sparkle,film-strip,download-simple}-fill.svg',
+  '/node_modules/@phosphor-icons/core/assets/fill/{arrow-counter-clockwise,arrow-clockwise,arrows-clockwise,sidebar-simple,keyboard,camera,image,gauge}-fill.svg',
+  '/node_modules/@phosphor-icons/core/assets/fill/{bookmark-simple,timer,waveform,play,pause,corners-out,x-circle,info,warning,palette,globe-hemisphere-west}-fill.svg',
+  '/node_modules/@phosphor-icons/core/assets/fill/{arrows-out-cardinal,arrow-fat-up,arrow-fat-down,wave-sine,tornado,triangle,chart-line-up,rectangle}-fill.svg',
+  '/node_modules/@phosphor-icons/core/assets/fill/{arrow-fat-lines-down,selection-background,eraser,flip-horizontal,crosshair,swatches,lightbulb,magic-wand,cube}-fill.svg',
+], { query: '?raw', import: 'default', eager: true });
 
-const SET = {
-  mountain: MountainIcon, layers: Layers01Icon, brush: PaintBrush01Icon, sun: Sun03Icon, sparkles: SparklesIcon,
-  video: Video01Icon, download: Download04Icon, undo: Undo02Icon, redo: Redo02Icon, reset: RefreshIcon,
-  sidebar: SidebarLeftIcon, keyboard: KeyboardIcon, camera: Camera01Icon, image: Image01Icon, speed: DashboardSpeed01Icon,
-  bookmark: BookmarkAdd01Icon, timeline: Timer02Icon, wave: AudioWave01Icon, play: PlayIcon, pause: PauseIcon,
-  fullscreen: Maximize01Icon, close: Cancel01Icon, info: InformationCircleIcon, alert: Alert02Icon, chevron: ArrowDown01Icon,
-  colors: ColorsIcon, globe: Globe02Icon, move: Move01Icon, raise: ArrowUp02Icon, lower: ArrowDown02Icon, smooth: WaveIcon,
-  noise: Tornado02Icon, crease: Triangle01Icon, ridge: MountainSnowIcon, flatten: Square01Icon, valley: ShapesIcon,
-  mask: SquareUnlock02Icon, unmask: EraserIcon, mirror: FlipHorizontalIcon, focus: CenterFocusIcon, looks: Agreement01Icon,
-  tip: Idea01Icon, magic: CursorMagicSelection04Icon, cube: CubeIcon,
+const NAMES = {
+  mountain: 'mountains', layers: 'stack', brush: 'paint-brush', sun: 'sun', sparkles: 'sparkle', video: 'film-strip',
+  download: 'download-simple', undo: 'arrow-counter-clockwise', redo: 'arrow-clockwise', reset: 'arrows-clockwise',
+  sidebar: 'sidebar-simple', keyboard: 'keyboard', camera: 'camera', image: 'image', speed: 'gauge', bookmark: 'bookmark-simple',
+  timeline: 'timer', wave: 'waveform', play: 'play', pause: 'pause', fullscreen: 'corners-out', close: 'x-circle', info: 'info',
+  alert: 'warning', colors: 'palette', globe: 'globe-hemisphere-west', move: 'arrows-out-cardinal', raise: 'arrow-fat-up',
+  lower: 'arrow-fat-down', smooth: 'wave-sine', noise: 'tornado', crease: 'triangle', ridge: 'chart-line-up', flatten: 'rectangle',
+  valley: 'arrow-fat-lines-down', mask: 'selection-background', unmask: 'eraser', mirror: 'flip-horizontal', focus: 'crosshair',
+  looks: 'swatches', tip: 'lightbulb', magic: 'magic-wand', cube: 'cube',
 };
-const attr = o => Object.entries(o).filter(([k]) => k !== 'key')
-  .map(([k, v]) => `${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="${v}"`).join(' ');
-/** an inline SVG for a named icon; `cls` goes on the <svg> */
+const SET = {};
+for (const [k, f] of Object.entries(NAMES)) {
+  const src = RAW[`/node_modules/@phosphor-icons/core/assets/fill/${f}-fill.svg`];
+  if (!src) { console.warn('icon missing:', f); continue; }
+  SET[k] = src.replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, '');   // the shapes inside, without their <svg>
+}
+/** an inline, filled SVG for a named icon; `cls` goes on the <svg> */
 export function icon(name, cls = 'ic') {
   const d = SET[name]; if (!d) return '';
-  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" aria-hidden="true">${d.map(([t, a]) => `<${t} ${attr(a)}/>`).join('')}</svg>`;
+  return `<svg class="${cls}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${d}</svg>`;
 }

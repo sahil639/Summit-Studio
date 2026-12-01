@@ -36,7 +36,7 @@ Vercel: `vercel.json` sets framework vite, `npm run build`, output `dist`, immut
   `show-panel`, `keys-sheet`, `keys-body`, `tip`, and the loader's `ld-count`, `ld-bar`,
   `ld-stage`, `ld-coords`. `body.loading` is set in the HTML and cleared by the loader.
 - `public/` — favicon set copied from the Tibba site (`v5.2/assets/brand`).
-- `src/icons.js` — Hugeicons (`@hugeicons/core-free-icons`, pinned 4.4.0): `icon(name)` → inline SVG.
+- `src/icons.js` — filled icons, Phosphor Fill (`@phosphor-icons/core`, pinned 2.1.1; Hugeicons filled is Pro-only, user chose a free filled set 2026-12-01): `icon(name)` → inline SVG.
 - `src/main.js` — entry: loads the font, then the lab.
 - `src/mountains-lab.js` — everything else (~1600 lines), split by `/* ── section ── */` banners:
   state `S` → land → renderer/scene → the drawing (uniforms `U`, `vert`/`frag` shaders,
@@ -66,7 +66,7 @@ Vercel: `vercel.json` sets framework vite, `npm run build`, output `dist`, immut
 - Design (since 2026-12-01): the chrome follows **Moxx Lab** (`~/Downloads/Moxx-lab/ui.css`,
   live at sahil639.github.io/Moxx-lab/line-relief.html): dark tokens `--u-*`, sliders as flat
   bars with label + value inside and a tick ruler, rounded 8px tiles, sliding switches, `.on` =
-  accent border. Icons are Hugeicons only. The hero's crimson `#c9124b` (`--brand`) is the
+  accent border. Icons are all filled (Phosphor Fill). The hero's crimson `#c9124b` (`--brand`) is the
   only colour: summit rings and the loader. Every panel section has a one-line description
   (`sec(id, icon, title, desc, body, open)`); notes are `note(text, 'info'|'perf'|'warn')`;
   any control takes a `tip` (hover tooltip). Builders: `range`, `seg`, `tog`, `colour`, `btn`.

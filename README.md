@@ -27,7 +27,7 @@ of hills (seed 2468294527), the same camera and the same drawing — after the s
 - `src/main.js` – entry; loads IBM Plex Sans, then the lab.
 - `src/mountains-lab.js` – the studio: state, drawing, panel, loader, exports.
 - `src/mountains-lab-terrain.js` – the heightfield; `src/landform.js` – landforms, the hero's country.
-- `src/icons.js` – the Hugeicons used in the UI (`@hugeicons/core-free-icons`, pinned).
+- `src/icons.js` – the filled icons used in the UI (Phosphor Fill, `@phosphor-icons/core`, pinned).
 - `src/mountains-lab.css` – the chrome, styled after Moxx Lab's controls; the loader's styles.
 - `public/` – the Tibba Design Studio favicon set.
 - `three` is bundled from npm (pinned 0.165.0) – no CDN/import map.
