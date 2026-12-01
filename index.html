@@ -4,18 +4,40 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Summit Studio</title>
+<meta name="description" content="Summit Studio — sculpt contour-drawn mountains, set how they are drawn, animate the camera and export stills, vector drawings, films and 3D models.">
+<meta name="theme-color" content="#000000">
+<!-- the same marks as Tibba Design Studio (tibba.design) -->
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/src/mountains-lab.css">
+<!-- ?noloader opens straight on the editor; so does a reduced-motion setting -->
+<script>if (/[?&]noloader\b/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('ld-skip');</script>
+<style>.ld-skip .ld { display: none !important; }</style>
 </head>
-<body>
+<body class="loading">
 
 <canvas id="lab" aria-label="The mountain"></canvas>
 
+<!-- the loader: Tibba Design Studio's (site-hero.html) -->
+<div class="ld" aria-hidden="false">
+  <div class="ld-top" role="status" aria-live="polite">
+    <p class="k">Loading</p>
+    <p class="n"><span id="ld-count">000</span><small>%</small></p>
+    <div id="ld-bar"><i></i></div>
+    <p id="ld-stage">Surveying the valley floor</p>
+  </div>
+  <ul id="ld-coords" aria-hidden="true"></ul>
+</div>
+
 <aside class="ml-panel" id="panel" aria-label="Controls"></aside>
+<button type="button" class="ml-show" id="show-panel" aria-label="Show the controls (H)"></button>
 <div class="ml-tools" id="tools" role="toolbar" aria-label="Sculpt tools"></div>
 <div class="ml-corner" id="corner"></div>
 <div class="ml-time" id="timeline" aria-label="Timeline"></div>
 <div class="ml-hud" id="hud" aria-hidden="true"></div>
 <div class="ml-present" id="present-bar"></div>
+<div class="ml-sheet" id="keys-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="keys-title"><div id="keys-body"></div></div>
+<div class="ml-tip" id="tip" role="tooltip"></div>
 <div class="ml-busy" id="busy" hidden><div><p id="busy-t">Rendering</p><i><b id="busy-bar"></b></i><button type="button" id="busy-x">Cancel</button></div></div>
 <div class="ml-toast" id="toast" role="status" aria-live="polite"></div>
 

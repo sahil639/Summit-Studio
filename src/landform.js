@@ -348,3 +348,55 @@ export function applySiteLandforms(peaks, mode) {
     if (pr && peaks[i + 1]) peaks[i + 1] = peakFromPreset(pr, peaks[i + 1].x, peaks[i + 1].z);
   });
 }
+
+/* ─── The country ─────────────────────────────────────────────────────────
+   The ring of lower landforms the site's hero stands its massif in — the
+   range scene's makeCountry() for its 'behind' backdrop, verbatim: twelve
+   ridges, benches and summits on a ring round the main peak, pushed out of
+   the lane the hero camera looks down, pushed clear of the massif's skirt,
+   lower the further out they are. Seeded (xorshift32), so a seed always
+   gives the same country; the site ships 2468294527. `main` is the peak it
+   rings, at the place it stands. */
+export const HERO_COUNTRY_SEED = 2468294527;
+export function makeCountry(seed, main) {
+  let t = seed >>> 0;
+  const rnd = () => { t ^= t << 13; t >>>= 0; t ^= t >> 17; t ^= t << 5; t >>>= 0; return t / 4294967296; };
+  const between = (a, b) => a + (b - a) * rnd();
+  const count = 12;
+  return Array.from({ length: count }, (_, i) => {
+    const arc = Math.PI * 2;
+    const ang = (i + between(0.2, 0.8)) * (arc / count);
+    const band = i % 2 ? between(0.74, 1.0) : between(1.0, 1.42);
+    const dist = between(86, 128) * band;
+    let x = Math.cos(ang) * dist, z = Math.sin(ang) * dist;
+    if (z > 30 && Math.abs(x) < 62) x = (x < 0 ? -1 : 1) * (62 + Math.abs(x) * 0.5);   // out of the camera's lane
+    const clear = main.spread * 1.62, d0 = Math.hypot(x - main.x, z - main.z);
+    if (d0 < clear) { const k = clear / Math.max(1e-3, d0); x = main.x + (x - main.x) * k; z = main.z + (z - main.z) * k; }
+    const r = rnd();
+    const kind = r < 0.34 ? 'ridge' : r < 0.62 ? 'bench' : 'summit';
+    const fall = 1 - Math.min(0.38, (dist - 86) / 320);
+    const h = (kind === 'bench' ? between(9, 16) : between(13, 24)) * fall;
+    const spread = kind === 'ridge' ? between(32, 56) : between(22, 40);
+    const base = {
+      x, z, h, spread, seed: between(10, 240),
+      rot: between(-Math.PI, Math.PI),
+      aniso: kind === 'ridge' ? between(2.1, 3.4) : between(1.0, 1.45),
+      warp: kind === 'ridge' ? between(9, 20) : between(5, 16),
+      spur: between(0.16, 0.42), spurF: between(1.9, 3.2),
+      flute: between(0.05, 0.14), fluteF: between(8, 14),
+    };
+    if (kind === 'ridge') base.parts = [
+      { dx: 0, dz: 0, h, spread, sharp: between(1.7, 2.3), aniso: base.aniso },
+      { dx: between(-spread * .3, spread * .3), dz: between(-6, 6), h: h * between(.5, .8), spread: spread * .5, sharp: between(1.5, 2.0), aniso: base.aniso * .7 },
+    ];
+    else if (kind === 'bench') base.parts = [
+      { dx: 0, dz: 0, h: h * 0.4, spread: spread * 0.4, sharp: between(1.4, 1.9), aniso: 1.1 },
+      { dx: 0, dz: 0, h: h * 0.7, spread: spread * 0.9, mesa: between(0.4, 0.62), aniso: 1.25 },
+    ];
+    else base.parts = [
+      { dx: 0, dz: 0, h, spread, sharp: between(1.4, 2.4), aniso: base.aniso },
+      { dx: between(-8, 8), dz: between(4, 12), h: h * 0.22, spread: spread * 1.15, mesa: between(0.5, 0.7), aniso: 1.15 },
+    ];
+    return base;
+  });
+}

@@ -8,9 +8,12 @@
     "build": "vite build",
     "preview": "vite preview"
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "@fontsource/ibm-plex-sans": "^5.1.0",
+    "@hugeicons/core-free-icons": "4.4.0",
     "three": "0.165.0"
   },
   "devDependencies": {

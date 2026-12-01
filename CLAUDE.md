@@ -32,7 +32,11 @@ Vercel: `vercel.json` sets framework vite, `npm run build`, output `dist`, immut
 
 ## Files
 - `index.html` — page shell. The script looks up these ids, keep them: `lab`, `panel`, `tools`,
-  `corner`, `timeline`, `hud`, `present-bar`, `busy`, `busy-t`, `busy-bar`, `busy-x`, `toast`.
+  `corner`, `timeline`, `hud`, `present-bar`, `busy`, `busy-t`, `busy-bar`, `busy-x`, `toast`,
+  `show-panel`, `keys-sheet`, `keys-body`, `tip`, and the loader's `ld-count`, `ld-bar`,
+  `ld-stage`, `ld-coords`. `body.loading` is set in the HTML and cleared by the loader.
+- `public/` — favicon set copied from the Tibba site (`v5.2/assets/brand`).
+- `src/icons.js` — Hugeicons (`@hugeicons/core-free-icons`, pinned 4.4.0): `icon(name)` → inline SVG.
 - `src/main.js` — entry: loads the font, then the lab.
 - `src/mountains-lab.js` — everything else (~1600 lines), split by `/* ── section ── */` banners:
   state `S` → land → renderer/scene → the drawing (uniforms `U`, `vert`/`frag` shaders,
@@ -59,8 +63,55 @@ Vercel: `vercel.json` sets framework vite, `npm run build`, output `dist`, immut
 - Style: dense, terse code with short lowercase banner comments in the same voice as the
   existing file; no framework, no TypeScript.
 - Shaders are GLSL strings; three 0.165 compiles them as GLSL ES 3 (WebGL2).
-- Design: black UI, hairlines, spaced small capitals for labels, orange `#FF4B1F` for "on".
-  The user asked for **no** typography/layout changes beyond what they request.
+- Design (since 2026-12-01): the chrome follows **Moxx Lab** (`~/Downloads/Moxx-lab/ui.css`,
+  live at sahil639.github.io/Moxx-lab/line-relief.html): dark tokens `--u-*`, sliders as flat
+  bars with label + value inside and a tick ruler, rounded 8px tiles, sliding switches, `.on` =
+  accent border. Icons are Hugeicons only. The hero's crimson `#c9124b` (`--brand`) is the
+  only colour: summit rings and the loader. Every panel section has a one-line description
+  (`sec(id, icon, title, desc, body, open)`); notes are `note(text, 'info'|'perf'|'warn')`;
+  any control takes a `tip` (hover tooltip). Builders: `range`, `seg`, `tog`, `colour`, `btn`.
+- Panel changes go through history: sliders/colours commit one step on `change`, tiles and
+  switches call `remember()` first. `remember()`/`capture()` store the whole state (S minus
+  brush/perf, land params, sculpt snapshot shared while unchanged).
+
+## Status (as of 2026-12-01)
+Uncommitted work from the 2026-12-01 session (control panel, defaults, loader, UX) — see the
+list below; earlier items are pushed.
+
+**2026-12-01 — control panel, defaults, loader, UX** (`git status` to see if committed):
+1. **Branding** — "Summit Studio" everywhere (title, panel head, toasts), Tibba favicon set.
+2. **Default = the Tibba hero mountain**, matched to `v5.2/site-hero.html` + `range-scene.js`
+   (verified side by side: same summit (9, 3) at 63.885 m, same screen position):
+   - land in the range scene's own coordinates: Tibba massif at (5, −1), extent 440, Fine 441²,
+     ground base 13, relief 16, lowland 26 / lowflat .52, the hero's country via
+     `makeCountry(2468294527)` (ported into `landform.js`; 12 landforms). Landforms sample
+     noise in world space — moving one changes its shape, hence `T.origin`.
+   - drawing: 30 lines to the summit (`render.byCount/levels`), peak ramp ×1.7 mixed 52% to
+     `#9fb0e8`, opacity .7, low ground .72, width 1.05 (× `LINE_CAL` .78: per-pixel strokes
+     read heavier than the site's ribbons), index ×2 every 5, taper (steep × central), top
+     3 rings crimson, 3 dotted low rings, country 50% (`offPeak`), depth fade .52 at
+     `setDepth(.22)`, black body, no fog; `render.smooth` 1 m blurs the field the lines are
+     traced on (the site smooths its polylines).
+   - camera: FOV 50, at (17.6, 108, 144.1) looking at (2, 22, −4) — read off the live hero
+     (`HERO_CAM`; `0` key / Camera → Hero view).
+   - Not reproduced: the crimson route lines that climb the peak, the pointer parallax.
+3. **Loader** — the site's, ported (`loader()` in `mountains-lab.js`, markup in index.html,
+   CSS `.ld*`): plan view (`PLAN_CAM`) filling valley → summit (`uFill*` uniforms), count
+   follows the font/page load, min 1.2 s (`LD_CFG.min`; the site's is 0.4 s), then a 1.2 s
+   flight to the hero view; at 30% of it the panel rises in section by section
+   (`body.entering`, `rise` keyframes). `?noloader` skips it.
+4. **Panel** — Moxx look; sections: Looks, Terrain, World (new), Sculpt, Contours (Spacing,
+   Weight, Colour, Summit and country, Surface), Camera, Light & air, Effects, Animate,
+   Reactive, Performance (new), Checkpoints, Export. Head: undo, redo, reset, PNG, shortcuts,
+   hide. Hide/show with H or the "Controls" button (remembered: `summit.panel`).
+5. **Usability** — 9 looks (`LOOKS`, keys 1–9), Reset everything (⇧R), unified undo/redo
+   (⌘Z, ⇧⌘Z, ⌘Y), SVG export (⇧V: marching squares on the smoothed field, hidden-line test
+   against a float depth render, RDP-simplified), shortcuts sheet (?), tooltips (`data-tip`).
+6. **Low quality** (Q / corner button / Performance): Draft 217², pixel ratio ×.7, 30 fps cap,
+   no redraw while still (`dirty`/`markDirty()`); `summit.perf` in localStorage. Exports use
+   full density. Also: the surface material's noise is skipped when no texture shows
+   (Contour-mode frame cost about halved).
+7. Fixed: `pushGeometry` read a stale heightfield after a detail change (`shown`).
 
 ## Status (as of 2026-11-21)
 Done and pushed:
@@ -91,9 +142,11 @@ Verified in the in-app browser: layout, toggles, all three effects render withou
 all six 3D exports download and the GLB/heightmap read back correctly.
 
 ## Open items / next steps
-- **Logo / branding** — user wants a new Lab logo wherever the wordmark appears
-  (`.ml-head h1` "Mountains **Lab**" in `buildPanel`, the `<title>`, plus a favicon).
-  **Waiting on the logo file from the user** (SVG preferred, or PNG ≥512px; light variant if dark).
+- **Logo / branding** — done 2026-12-01 with the Tibba favicon as the mark; swap
+  `public/favicon.svg` and `.ml-brand .mark` if a dedicated Summit Studio logo arrives.
+- **Hero parity, not done**: the crimson route lines climbing the peak; pointer parallax.
+- **Unverified (2026-12-01)**: the loader → panel entrance was only watched in a hidden
+  (throttled) browser pane — check its pacing in a real window. Mobile layout of the new panel.
 - **Rendering upgrades** (proposed, user chose export first; not started), in priority order:
   heightfield self-shadowing in the terrain shader; HDRI/`Sky` image-based lighting;
   post stack (GTAO, AgX/ACES tone mapping, bloom, DOF, SMAA); atmospheric scattering.

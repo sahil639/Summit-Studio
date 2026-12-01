@@ -12,7 +12,14 @@
                   as height added to the base
      M   mask     0..1 per sample; 1 protects it from brushes and erosion
 
-     H = max(0, B + D)   — exactly how range-scene.js's mh() combines them
+     H = max(0, B + D)   — exactly how range-scene.js's mh() combines them,
+                           then the low ground pressed flat (lowland/lowflat)
+
+   The hero's ground (Summit Studio's default) adds three things the range
+   scene lays under its massif: the plain lifted clear of the clamp (base),
+   a ring of lower landforms round it (country), and the low ground pressed
+   toward the plain so it reads as lazy, far-apart contours (lowland,
+   lowflat). All three are 0 / empty for a mountain on its own.
 
    Units are the site's: a summit of ~40, a cell of about one. Everything
    here is plain arrays and loops, so it runs the same in a test as on a
@@ -25,6 +32,8 @@ export function createTerrain({ n = 257, extent = 260 } = {}) {
     n, extent, cell: extent / (n - 1),
     B: new Float32Array(n * n), D: new Float32Array(n * n), M: new Float32Array(n * n), H: new Float32Array(n * n),
     maxH: 1, landform: null, useLandform: true, scale: { height: 1, width: 1 }, ground: 6,
+    base: 0, lowland: 0, lowflat: 0, country: [],
+    origin: { x: 0, z: 0 },   // where the landform stands (its noise is sampled in world space, so this changes its shape)
     peak: null,
   };
   const idx = (i, j) => j * T.n + i;
@@ -32,20 +41,27 @@ export function createTerrain({ n = 257, extent = 260 } = {}) {
 
   /* ── the base ─────────────────────────────────────────────────────────── */
   T.rebuildBase = function () {
-    T.peak = T.useLandform && T.landform ? prepareLandform(peakFromPreset({ landform: T.landform, scale: T.scale }, 0, 0)) : null;
-    const { n, B } = T;
+    T.peak = T.useLandform && T.landform ? prepareLandform(peakFromPreset({ landform: T.landform, scale: T.scale }, T.origin.x, T.origin.z)) : null;
+    T.country.forEach(prepareLandform);
+    const { n, B, country } = T;
     for (let j = 0; j < n; j++) {
       const z = X(j);
       for (let i = 0; i < n; i++) {
         const x = X(i);
-        B[j * n + i] = T.ground * (fbm(x * .058 + 1.7, z * .058 + 2.3) - .45) + (T.peak ? coneAt(T.peak, x, z) : 0);
+        let v = T.base + T.ground * (fbm(x * .058 + 1.7, z * .058 + 2.3) - .45) + (T.peak ? coneAt(T.peak, x, z) : 0);
+        for (let c = 0; c < country.length; c++) v += coneAt(country[c], x, z);
+        B[j * n + i] = v;
       }
     }
     T.recompute();
   };
   T.recompute = function () {
-    const { B, D, H } = T; let m = 0;
-    for (let i = 0; i < H.length; i++) { const h = B[i] + D[i]; H[i] = h > 0 ? h : 0; if (H[i] > m) m = H[i]; }
+    const { B, D, H } = T, L = T.lowland, F = T.lowflat; let m = 0;
+    for (let i = 0; i < H.length; i++) {
+      let h = B[i] + D[i]; h = h > 0 ? h : 0;
+      if (F > 0 && h < L) { const u = h / L; h *= 1 - F * (1 - u) * (1 - u); }   // full squash low down, none at the line
+      H[i] = h; if (h > m) m = h;
+    }
     T.maxH = Math.max(1, m);
   };
 
