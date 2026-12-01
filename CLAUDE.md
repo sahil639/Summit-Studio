@@ -75,10 +75,10 @@ Vercel: `vercel.json` sets framework vite, `npm run build`, output `dist`, immut
   brush/perf, land params, sculpt snapshot shared while unchanged).
 
 ## Status (as of 2026-12-01)
-Uncommitted work from the 2026-12-01 session (control panel, defaults, loader, UX) — see the
+All pushed. The 2026-12-01 session (control panel, defaults, loader, UX) is `9907f65` — see the
 list below; earlier items are pushed.
 
-**2026-12-01 — control panel, defaults, loader, UX** (`git status` to see if committed):
+**2026-12-01 — control panel, defaults, loader, UX** (`9907f65`):
 1. **Branding** — "Summit Studio" everywhere (title, panel head, toasts), Tibba favicon set.
 2. **Default = the Tibba hero mountain**, matched to `v5.2/site-hero.html` + `range-scene.js`
    (verified side by side: same summit (9, 3) at 63.885 m, same screen position):
